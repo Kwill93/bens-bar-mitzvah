@@ -1,0 +1,6 @@
+# Contain the passcode: share with guests, never commit (repo is public)
+qr-rsvp*
+share/
+print/
+__pycache__/
+*.pyc
