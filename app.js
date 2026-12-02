@@ -81,7 +81,7 @@
 
     // Hotel
     const link = $("#hotel-link");
-    if (E.hotel.bookingUrl) link.href = E.hotel.bookingUrl;
+    if (E.hotel.bookingUrl) $$(".hotel-book, #hotel-link").forEach(a => (a.href = E.hotel.bookingUrl));
     else { link.hidden = true; $("#hotel-pending").hidden = false; }
 
     // FAQ + contact
@@ -142,6 +142,7 @@
     addGuest();
 
     form.addEventListener("change", e => {
+      if (e.target.name === "hotel") $("#hotel-inline").hidden = !(E.hotel.bookingUrl && e.target.value === "Yes, at the group hotel");
       if (e.target.name === "attending") { $("#attending-yes").hidden = e.target.value !== "Yes"; showError(""); }
     });
     $("#add-guest").addEventListener("click", () => $(".g-name", addGuest()).focus());
@@ -244,8 +245,10 @@
     if (data.attending === "Yes") {
       $("#thanks-title").textContent = "Mazel tov — see you there!";
       $("#thanks-body").textContent = `We've got ${data.totalGuests} guest${data.totalGuests === 1 ? "" : "s"} down for your party. ` +
-        (E.hotel.bookingUrl ? "Don't forget to book your hotel room at our group rate." : "");
+        (E.hotel.bookingUrl ? "Coming from out of town? Book your hotel room at our group rate." : "");
+      $("#thanks-hotel").hidden = !E.hotel.bookingUrl;
     } else {
+      $("#thanks-hotel").hidden = true;
       $("#thanks-title").textContent = "We'll miss you!";
       $("#thanks-body").textContent = `Thank you for letting us know. ${E.honoreeNickname || E.honoreeName} appreciates your good wishes.`;
     }

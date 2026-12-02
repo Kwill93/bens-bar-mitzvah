@@ -73,7 +73,7 @@
             <p class="muted" data-bind="hotel.address"></p>
             <ul class="hotel-facts">
               <li data-needs="hotel.rate"><strong>Group rate:</strong> <span data-bind="hotel.rate"></span></li>
-              <li data-needs="hotel.groupCode"><strong>Group code:</strong> <code data-bind="hotel.groupCode"></code></li>
+              <li data-needs="hotel.groupCode"><strong>Group number:</strong> <code data-bind="hotel.groupCode"></code></li>
               <li data-needs="hotel.cutoff"><strong>Book by:</strong> <span data-bind="hotel.cutoff"></span></li>
             </ul>
             <p data-bind="hotel.note"></p>
@@ -142,6 +142,7 @@
                   <option>No, local</option>
                 </select>
               </label>
+              <p id="hotel-inline" class="hotel-inline" hidden>Great! <a class="hotel-book" target="_blank" rel="noopener">Book your room at our group rate →</a></p>
               <label>Song request for the DJ
                 <input name="song" placeholder="Get everyone dancing!" />
               </label>
@@ -164,6 +165,7 @@
           <div class="chevrons" aria-hidden="true">&laquo;&laquo;&laquo;&nbsp;&raquo;&raquo;&raquo;</div>
           <h3 id="thanks-title">Thank you!</h3>
           <p id="thanks-body"></p>
+          <p><a id="thanks-hotel" class="btn btn-cyan hotel-book" target="_blank" rel="noopener" hidden>Book your hotel room</a></p>
           <button type="button" class="btn btn-outline" id="rsvp-again">Edit or send another RSVP</button>
         </div>
       </section>

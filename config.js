@@ -44,13 +44,13 @@ window.EVENT = {
   // --- Hotel room block ---------------------------------------------------
   hotel: {
     // Fill these in when the room block is set. Empty fields are hidden.
-    name: "",                // e.g. "Hilton Indianapolis North"
+    name: "Drury Hotels",
     address: "",
-    bookingUrl: "",          // <-- paste the group-rate booking link here
-    groupCode: "",           // shown to guests; leave "" to hide
+    bookingUrl: "https://www.druryhotels.com/bookandstay/newreservation/?groupno=10201070",
+    groupCode: "10201070",   // Drury group number; shown to guests
     rate: "",                // e.g. "$149 / night"
     cutoff: "",              // e.g. "February 10, 2027"
-    note: "We've reserved a block of rooms at a special rate for out-of-town guests.",
+    note: "We've reserved a block of rooms at a special group rate for out-of-town guests. The button opens our group booking page, so the rate is applied for you.",
   },
 
   // --- Contact for questions ----------------------------------------------

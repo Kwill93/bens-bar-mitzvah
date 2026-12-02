@@ -180,3 +180,7 @@ legend { font: 400 .8rem var(--display); letter-spacing: .18em; text-transform: 
 @media (max-width: 420px) {
   .hero .btn-lg { font-size: .7rem; padding: 1rem 1.2rem; letter-spacing: .08em; }
 }
+
+/* hotel booking prompt inside the RSVP form */
+.hotel-inline { grid-column: 1 / -1; margin: -.4rem 0 0; font-size: 1rem; }
+.hotel-inline a { font-weight: 500; }
