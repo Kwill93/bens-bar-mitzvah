@@ -44,8 +44,9 @@ window.EVENT = {
   // --- Hotel room block ---------------------------------------------------
   hotel: {
     // Fill these in when the room block is set. Empty fields are hidden.
-    name: "Drury Hotels",
-    address: "",
+    name: "Drury Plaza Hotel Indianapolis Carmel",
+    address: "9625 N Meridian St, Indianapolis, IN 46290",
+    mapUrl: "https://maps.google.com/?q=Drury+Plaza+Hotel+Indianapolis+Carmel+9625+N+Meridian+St+Indianapolis+IN+46290",
     bookingUrl: "https://www.druryhotels.com/bookandstay/newreservation/?groupno=10201070",
     groupCode: "10201070",   // Drury group number; shown to guests
     rate: "",                // e.g. "$149 / night"

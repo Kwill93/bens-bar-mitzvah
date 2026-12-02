@@ -184,3 +184,4 @@ legend { font: 400 .8rem var(--display); letter-spacing: .18em; text-transform: 
 /* hotel booking prompt inside the RSVP form */
 .hotel-inline { grid-column: 1 / -1; margin: -.4rem 0 0; font-size: 1rem; }
 .hotel-inline a { font-weight: 500; }
+.hotel-card .map { display: inline-block; margin: .5rem 0 0; font: 400 .7rem var(--display); letter-spacing: .15em; text-transform: uppercase; }

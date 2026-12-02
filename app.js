@@ -80,6 +80,7 @@
       <label class="check"><input type="checkbox" name="events" value="${esc(ev.title)}" checked /> ${esc(ev.title)}</label>`).join("");
 
     // Hotel
+    if (E.hotel.mapUrl) { $("#hotel-map").href = E.hotel.mapUrl; $("#hotel-map").hidden = false; }
     const link = $("#hotel-link");
     if (E.hotel.bookingUrl) $$(".hotel-book, #hotel-link").forEach(a => (a.href = E.hotel.bookingUrl));
     else { link.hidden = true; $("#hotel-pending").hidden = false; }
