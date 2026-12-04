@@ -59,13 +59,6 @@ window.EVENT = {
   contactEmail: "aviva.marer@gmail.com",
   contactPhone: "",          // optional
 
-  // --- Access gate --------------------------------------------------------
-  // SHA-256 hash of the invitation passcode (case-insensitive; uppercased
-  // before hashing). The passcode itself is deliberately not written in this
-  // public repo — keep it in the invitation message only.
-  // To change it, see README.md ("Changing the passcode").
-  passcodeHash: "cb46c8c5a6902c496b86537fb2448379b45fd66b48afaf15e9330abc55e15d44",
-
   // --- RSVP destination ---------------------------------------------------
   // Paste the Google Apps Script "Web app URL" here (see README.md).
   // While empty, the form runs in preview mode and nothing is saved.

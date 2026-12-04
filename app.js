@@ -3,52 +3,28 @@
   const E = window.EVENT;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const ACCESS_KEY = "bm_access";
-
-  /* ---------------- Access gate ---------------- */
-  async function sha256(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-  const normalize = s => (s || "").trim().toUpperCase();
-
-  async function checkCode(code) {
-    return code && (await sha256(normalize(code))) === E.passcodeHash;
-  }
-
-  async function initGate() {
+  /* ---------------- Start ---------------- */
+  // The site is open to anyone with the link (no passcode). Printed QR codes
+  // still carry an old ?code=... parameter: drop it from the address bar.
+  function init() {
     const params = new URLSearchParams(location.search);
-    const urlCode = params.get("code");
-    if (urlCode && (await checkCode(urlCode))) {
-      localStorage.setItem(ACCESS_KEY, E.passcodeHash);
-      // strip the code from the address bar so it isn't shared by accident
+    if (params.has("code")) {
       params.delete("code");
       const qs = params.toString();
       history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
     }
-    if (localStorage.getItem(ACCESS_KEY) === E.passcodeHash) return unlock();
-
-    $("#gate").hidden = false;
-    $("#passcode").focus();
-    $("#gate-form").addEventListener("submit", async e => {
-      e.preventDefault();
-      if (await checkCode($("#passcode").value)) {
-        localStorage.setItem(ACCESS_KEY, E.passcodeHash);
-        $("#gate").hidden = true;
-        unlock();
-      } else {
-        $("#gate-error").hidden = false;
-        $("#passcode").select();
-      }
-    });
+    show();
   }
 
-  function unlock() {
+  function show() {
     $("#site").hidden = false;
     render();
     if (location.hash) {
       const t = document.getElementById(location.hash.slice(1));
-      if (t) setTimeout(() => t.scrollIntoView(), 50);
+      // Jump instantly (not the page's smooth scroll) once web fonts have
+      // loaded, so late layout shifts can't leave guests short of the form.
+      const jump = () => t && t.scrollIntoView({ behavior: "instant", block: "start" });
+      if (t) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(jump, 50));
     }
   }
 
@@ -257,5 +233,5 @@
     box.scrollIntoView({ block: "center" });
   }
 
-  initGate();
+  init();
 })();

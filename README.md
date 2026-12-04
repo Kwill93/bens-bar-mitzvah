@@ -1,6 +1,6 @@
 # Bar Mitzvah website + RSVP
 
-A private event site for Benjamin Jacob's bar mitzvah (March 13, 2027), styled to match the invitation suite, for invited guests only: event details, a hotel room-block link, an FAQ, and an RSVP form
+A private event site for Benjamin Jacob's bar mitzvah (March 13, 2027), styled to match the invitation suite, shared with invited guests: event details, a hotel room-block link, an FAQ, and an RSVP form
 that collects head-counts (adults / teens / children), which events each guest is attending, and **dietary needs and
 allergies for each guest**.
 
@@ -10,7 +10,7 @@ allergies for each guest**.
 
 | File | What it is |
 |---|---|
-| `config.js` | **The only file you normally edit.** Names, dates, venues, hotel link, contact, passcode, RSVP destination. |
+| `config.js` | **The only file you normally edit.** Names, dates, venues, hotel link, contact, RSVP destination. |
 | `index.html`, `styles.css`, `app.js` | The site itself. |
 | `backend/rsvp-google-apps-script.js` | Saves RSVPs to a Google Sheet (free, no server needed). |
 | `tools/make_qr.py` | Makes the invitation QR code. |
@@ -48,43 +48,33 @@ What you get:
 
 > If you change the script later, use **Deploy → Manage deployments → Edit → New version**. This keeps the same URL.
 
-### 4. Set the passcode
-**This repo is public, so never write the passcode in any file here.** Only its hash goes in `config.js`. Passcodes aren't case-sensitive. To change it, open your browser's developer
-console on any page and run:
-```js
-crypto.subtle.digest("SHA-256", new TextEncoder().encode("YOURCODE".toUpperCase()))
-  .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("")))
-```
-Paste the result into `passcodeHash`. After changing it, make new links and QR codes (step 6): links sent with the
-old passcode stop working for anyone who hasn't opened the site yet.
-
-### 5. GitHub Pages and the domain
+### 4. GitHub Pages and the domain
 - In the repo, go to **Settings → Pages**, choose **Deploy from a branch**, pick **`main` / root**, and set the custom
   domain to `bensbarmitzvah.com`. The `CNAME` file in this repo holds the domain too.
 - The domain's DNS at Porkbun has four A records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
   `185.199.111.153`) and a CNAME record for `www` pointing to `kwill93.github.io`.
 - Once the certificate is issued, turn on **Enforce HTTPS**.
 
-### 6. Make the RSVP link and QR code
+### 5. Make the RSVP link and QR code
 ```bash
 pip install "qrcode[pil]"
 python3 tools/make_qr.py https://bensbarmitzvah.com/ YOURCODE
 ```
-The QR opens the site, signs the guest in automatically, and jumps straight to the RSVP form. The script writes
+The QR opens the site straight at the RSVP form. The site no longer has a passcode, so the code argument is ignored
+by the site; pass the same one used for the printed invitations to reproduce those codes exactly. The script writes
 print-ready files to `print/`: vector SVG and PDF, plus 1200-dpi PNG, in cyan on black (matching the invitation) and
 black on white.
 
 For the printer: print it at least 0.9 in (23 mm) wide and keep the black margin around the code. **Before the full
-run, scan a printed proof with an iPhone and an Android phone.** Once invitations are printed, the site address and
-passcode can't change, or every printed code stops working.
+run, scan a printed proof with an iPhone and an Android phone.** Once invitations are printed, the site address can't
+change, or every printed code stops working.
 
 When you send the link by text or email, put the tappable link first: guests can't scan a code on their own screen.
 
-The output contains the passcode. `.gitignore` keeps it out of this public repo; don't commit it.
+`.gitignore` keeps the generated `print/` and `share/` files out of the repo.
 
 ## About privacy
-- Only people with the passcode or the QR code can see the content. The page is also marked `noindex`, so search
-  engines won't list it.
-- This is a **courtesy lock, not bank-grade security**. The site is static, so a technically minded person could read
-  the page source. Don't put anything truly sensitive on the page, such as a home address meant for only a few people.
+- There is **no passcode**: anyone with the link can see the site. The address is only shared on the invitations and
+  in messages to guests, and the page is marked `noindex` (plus `robots.txt`), so search engines won't list it.
+- Don't put anything truly sensitive on the page, such as a home address meant for only a few people.
 - RSVP answers, including allergies, go **only** to your Google Sheet. They are never stored on the website.
