@@ -52,8 +52,14 @@
         ${ev.mapUrl ? `<a class="map" href="${esc(ev.mapUrl)}" target="_blank" rel="noopener">Get directions →</a>` : ""}
       </article>`).join("");
 
-    $("#event-checkboxes").innerHTML = E.events.map(ev => `
-      <label class="check"><input type="checkbox" name="events" value="${esc(ev.title)}" checked /> ${esc(ev.title)}</label>`).join("");
+    // RSVP: one yes/no question per event (service & lunch first, then party).
+    $("#event-questions").innerHTML = E.events.map((ev, i) => `
+      <fieldset class="attending event-q" data-event="${esc(ev.id)}">
+        <legend><span class="q-num">${i + 1}</span>${esc(ev.rsvpQuestion)}</legend>
+        <p class="q-sub">${esc(ev.date)} · ${esc(ev.time)} · ${esc(ev.venue)}</p>
+        <label class="pill"><input type="radio" name="rsvp-${esc(ev.id)}" value="Yes" /> <span>Joyfully accepts</span></label>
+        <label class="pill"><input type="radio" name="rsvp-${esc(ev.id)}" value="No" /> <span>Regretfully declines</span></label>
+      </fieldset>`).join("");
 
     // Hotel
     if (E.hotel.mapUrl) { $("#hotel-map").href = E.hotel.mapUrl; $("#hotel-map").hidden = false; }
@@ -100,10 +106,37 @@
   }
 
   /* ---------------- RSVP ---------------- */
+  // Answer to each event question: { service: "Yes" | "No" | null, ... }
+  function answers() {
+    const out = {};
+    E.events.forEach(ev => {
+      const c = $(`input[name="rsvp-${ev.id}"]:checked`);
+      out[ev.id] = c ? c.value : null;
+    });
+    return out;
+  }
+  const yesIds = () => Object.entries(answers()).filter(([, v]) => v === "Yes").map(([k]) => k);
+
+  // Per-guest "Attending" checkboxes appear only when the household said yes
+  // to more than one event, so a family can send some people to just one.
+  function syncGuestEvents(guest, changedId) {
+    const yes = yesIds();
+    $(".g-events", guest).hidden = yes.length < 2;
+    $$(".g-event-opts input", guest).forEach(cb => {
+      const on = yes.includes(cb.value);
+      cb.closest("label").hidden = !on;
+      if (!on) cb.checked = false;
+      else if (changedId === undefined || changedId === cb.value) cb.checked = true;
+    });
+  }
+
   function addGuest(prefillName = "") {
     const node = $("#guest-tpl").content.firstElementChild.cloneNode(true);
     $(".diet-opts", node).innerHTML = E.dietaryOptions.map(o =>
       `<label class="check"><input type="checkbox" value="${esc(o)}" /> ${esc(o)}</label>`).join("");
+    $(".g-event-opts", node).innerHTML = E.events.map(ev =>
+      `<label class="check"><input type="checkbox" value="${esc(ev.id)}" /> ${esc(ev.rsvpLabel || ev.title)}</label>`).join("");
+    syncGuestEvents(node);
     $(".g-name", node).value = prefillName;
     $(".remove-guest", node).addEventListener("click", () => { node.remove(); renumber(); });
     $("#guests").appendChild(node);
@@ -120,7 +153,14 @@
 
     form.addEventListener("change", e => {
       if (e.target.name === "hotel") $("#hotel-inline").hidden = !(E.hotel.bookingUrl && e.target.value === "Yes, at the group hotel");
-      if (e.target.name === "attending") { $("#attending-yes").hidden = e.target.value !== "Yes"; showError(""); }
+      const ge = e.target.closest(".g-events"); if (ge) ge.classList.remove("invalid");
+      if (e.target.name && e.target.name.startsWith("rsvp-")) {
+        const id = e.target.name.slice(5);
+        e.target.closest(".event-q").classList.remove("invalid");
+        $("#attending-yes").hidden = yesIds().length === 0;
+        $$(".guest").forEach(g => syncGuestEvents(g, id));
+        showError("");
+      }
     });
     $("#add-guest").addEventListener("click", () => $(".g-name", addGuest()).focus());
     $("#rsvp-again").addEventListener("click", () => {
@@ -134,21 +174,30 @@
 
   function collect(form) {
     const fd = new FormData(form);
-    const attending = fd.get("attending");
-    const guests = attending === "Yes" ? $$(".guest").map(g => ({
+    const responses = answers();
+    const yes = yesIds();
+    const allAnswered = Object.values(responses).every(Boolean);
+    const attending = yes.length ? "Yes" : allAnswered ? "No" : null;
+    const guests = yes.length ? $$(".guest").map(g => ({
       name: $(".g-name", g).value.trim(),
       age: $(".g-age", g).value,
+      // One "yes" event: everyone goes to it. Several: use each guest's ticks.
+      events: yes.length === 1 ? yes.slice() : $$(".g-event-opts input:checked", g).map(i => i.value),
       dietary: $$(".diet-opts input:checked", g).map(i => i.value),
       allergies: $(".g-allergy", g).value.trim(),
     })) : [];
     const count = label => guests.filter(g => g.age.startsWith(label)).length;
+    const guestCounts = {};
+    E.events.forEach(ev => (guestCounts[ev.id] = guests.filter(g => g.events.includes(ev.id)).length));
     return {
       submittedAt: new Date().toISOString(),
       partyName: (fd.get("partyName") || "").trim(),
       email: (fd.get("email") || "").trim().toLowerCase(),
       phone: (fd.get("phone") || "").trim(),
-      attending,
-      events: fd.getAll("events").join(", "),
+      attending,              // "Yes" if coming to anything
+      responses,              // { service: "Yes", party: "No" }
+      guestCounts,            // { service: 3, party: 2 }
+      events: E.events.filter(ev => yes.includes(ev.id)).map(ev => ev.title).join(", "),
       totalGuests: guests.length,
       adults: count("Adult"),
       teens: count("Teen"),
@@ -167,13 +216,19 @@
     const flag = el => { el.classList.add("invalid"); bad.push(el); };
     if (!data.partyName) flag(form.partyName);
     if (!/^\S+@\S+\.\S+$/.test(data.email)) flag(form.email);
-    if (!data.attending) bad.push($(".attending"));
+    const unanswered = $$(".event-q").filter(fs => !data.responses[fs.dataset.event]);
+    unanswered.forEach(flag);
     if (data.attending === "Yes") {
       $$(".guest .g-name").forEach(i => { if (!i.value.trim()) flag(i); });
+      $$(".guest").forEach(g => { if (!$(".g-events", g).hidden && !$$(".g-event-opts input:checked", g).length) flag($(".g-events", g)); });
       if (!data.guests.length) bad.push($("#add-guest"));
     }
     if (bad.length) {
-      const msg = !data.attending ? "Please let us know if you can attend." : "Please fill in the highlighted fields.";
+      const msg = unanswered.length
+        ? `Please answer ${E.events.length === 2 ? "both questions" : "each question"} about attending.`
+        : $$(".g-events.invalid").length
+          ? "Please tick at least one event for each guest."
+          : "Please fill in the highlighted fields.";
       showError(msg);
       bad[0].scrollIntoView({ block: "center" });
       if (bad[0].focus) bad[0].focus();
@@ -220,8 +275,10 @@
     $("#rsvp-form").hidden = true;
     const box = $("#rsvp-thanks");
     if (data.attending === "Yes") {
+      const plural = n => `${n} guest${n === 1 ? "" : "s"}`;
+      const parts = E.events.filter(ev => data.guestCounts[ev.id]).map(ev => `${plural(data.guestCounts[ev.id])} for ${ev.rsvpShort}`);
       $("#thanks-title").textContent = "Mazel tov — see you there!";
-      $("#thanks-body").textContent = `We've got ${data.totalGuests} guest${data.totalGuests === 1 ? "" : "s"} down for your party. ` +
+      $("#thanks-body").textContent = `We've got ${parts.join(" and ")}. ` +
         (E.hotel.bookingUrl ? "Coming from out of town? Book your hotel room at our group rate." : "");
       $("#thanks-hotel").hidden = !E.hotel.bookingUrl;
     } else {

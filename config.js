@@ -18,18 +18,28 @@ window.EVENT = {
   rsvpDeadline: "February 6, 2027",
 
   // --- Events (add/remove entries freely) -------------------------------
+  // Each event gets its own yes/no question on the RSVP form, in this order.
+  // `id` is what the Google Sheet script uses to file the answers.
   events: [
     {
+      id: "service",
+      rsvpQuestion: "Will you join us for the Bar Mitzvah service and Kiddush luncheon?",
+      rsvpShort: "the service & Kiddush luncheon",
+      rsvpLabel: "Service & Kiddush luncheon",
       title: "Bar Mitzvah Service",
       time: "10:30 AM",
       date: "Saturday, March 13, 2027",
       venue: "Indianapolis Hebrew Congregation",
       address: "6501 North Meridian Street, Indianapolis, Indiana",
       mapUrl: "https://maps.google.com/?q=Indianapolis+Hebrew+Congregation+6501+North+Meridian+Street+Indianapolis+IN",
-      note: "Kiddush luncheon to follow.",
+      note: "Kiddush luncheon to follow",
       attire: "Shabbat attire",
     },
     {
+      id: "party",
+      rsvpQuestion: "Will you join us for the party?",
+      rsvpShort: "the party",
+      rsvpLabel: "Party",
       title: "Party",
       time: "6:30 – 9:30 PM",
       date: "Saturday, March 13, 2027",

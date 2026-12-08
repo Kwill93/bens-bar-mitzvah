@@ -99,18 +99,10 @@
             <input name="phone" type="tel" placeholder="(555) 555-5555" />
           </label>
 
-          <fieldset class="attending">
-            <legend>Will you be joining us?</legend>
-            <label class="pill"><input type="radio" name="attending" value="Yes" required /> <span>Joyfully accepts</span></label>
-            <label class="pill"><input type="radio" name="attending" value="No" /> <span>Regretfully declines</span></label>
-          </fieldset>
+          <!-- One yes/no question per event, drawn from config.js -->
+          <div id="event-questions"></div>
 
           <div id="attending-yes" hidden>
-            <fieldset class="events-pick">
-              <legend>Which events will you attend?</legend>
-              <div id="event-checkboxes"></div>
-            </fieldset>
-
             <div class="guests-head">
               <h3>Guests in your party</h3>
               <p class="muted small">Add everyone who is coming, including yourself.</p>
@@ -180,6 +172,10 @@
             <option>Child (under 13)</option>
           </select>
         </label>
+      </div>
+      <div class="g-events" hidden>
+        <span class="diet-label">Attending</span>
+        <div class="g-event-opts"></div>
       </div>
       <div class="diet">
         <span class="diet-label">Dietary needs</span>

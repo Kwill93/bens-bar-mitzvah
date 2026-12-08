@@ -133,7 +133,6 @@ legend { font: 400 .8rem var(--display); letter-spacing: .18em; text-transform: 
 .pill input:checked + span { background: var(--cyan); color: #000; border-color: var(--cyan); }
 .pill input:focus-visible + span { outline: 2px solid var(--magenta); }
 #attending-yes { display: flex; flex-direction: column; gap: 1.2rem; }
-.events-pick #event-checkboxes { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .check { flex-direction: row !important; align-items: center; gap: .5rem !important; cursor: pointer; font-size: 1rem !important; }
 .check input { width: auto; accent-color: var(--cyan); }
 .guests-head h3 { font: 400 .95rem var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); margin: 0 0 .25rem; }
@@ -176,3 +175,14 @@ legend { font: 400 .8rem var(--display); letter-spacing: .18em; text-transform: 
 .hotel-inline a { font-weight: 500; }
 .hotel-card .map { display: inline-block; margin: .5rem 0 0; font: 400 .7rem var(--display); letter-spacing: .15em; text-transform: uppercase; }
 .form-error { color: #ff7aa8; font-size: 1rem; margin: 0; }
+
+/* Two-tier RSVP: one numbered yes/no question per event */
+#event-questions { display: flex; flex-direction: column; gap: 1.4rem; }
+.event-q { padding: 1.1rem 1.2rem 1.2rem; border: 1px solid var(--line) !important; border-radius: var(--radius); background: var(--panel-2); }
+.event-q legend { float: left; width: 100%; display: flex; gap: .7rem; align-items: baseline; margin-bottom: .35rem; line-height: 1.5; }
+.event-q .q-num { flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--cyan); color: #000; font-size: .75rem; letter-spacing: 0; }
+.event-q .q-sub { clear: both; margin: 0 0 .8rem; color: var(--muted); font-size: .98rem; }
+.event-q.invalid { border-color: #ff7aa8 !important; background: #1a0710 !important; }
+.g-events.invalid { outline: 1px solid #ff7aa8; outline-offset: 6px; border-radius: 6px; }
+.g-event-opts { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: .4rem; }
+.event-q .q-sub { flex-basis: 100%; }
