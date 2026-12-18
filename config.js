@@ -41,7 +41,7 @@ window.EVENT = {
       rsvpShort: "the party",
       rsvpLabel: "Party",
       title: "Party",
-      time: "6:30 – 9:30 PM",
+      time: "6:30 – 10:00 PM",
       date: "Saturday, March 13, 2027",
       venue: "Combat Ops Entertainment",
       address: "4650 E Southport Road, Suites E/F, Indianapolis, Indiana",
