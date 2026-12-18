@@ -8,7 +8,7 @@ window.EVENT = {
   honoreeMiddleName: "Jacob",
   honoreeNickname: "Ben",
   honoreeFullName: "Benjamin Jacob",
-  hebrewName: "",                     // add the Hebrew name here (shown under his name)
+  hebrewName: "בנימין יעקב",          // shown under his name
   hostNames: "James and Aviva Marer",
 
   // --- Dates ----------------------------------------------------------------
